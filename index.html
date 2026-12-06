@@ -40,7 +40,7 @@ function phaseFor(i){return phases[days[i].phase]}
 function button(text,fn,cls){const b=document.createElement("button");b.className=cls||"btn";b.textContent=text;b.onclick=fn;return b}
 function menu(){nav.replaceChildren();days.forEach((d,i)=>{const b=button("Day "+(i+1)+" · "+d.title+" "+(state.done[i]?"✓":""),()=>lesson(i));if(i===current)b.classList.add("active");if(state.done[i])b.classList.add("completed");b.setAttribute("aria-current",i===current?"page":"false");nav.append(b)})}
 function renderDashboard(){
-current=-1;menu();const completed=doneCount();const first=Math.max(0,days.findIndex((d,i)=>!state.done[i]));
+stopTimer();current=-1;menu();const completed=doneCount();const first=Math.max(0,days.findIndex((d,i)=>!state.done[i]));
 main.innerHTML='<div class="eyebrow">Intensive · 30-day bootcamp</div><h1>Learn. Practice. Validate. Report.</h1><p class="muted">Build real web and API security skills through structured study and authorized practice. Bounty earnings are never guaranteed.</p>'+
 '<div class="grid"><div class="panel"><div class="eyebrow">Completed</div><div class="metric">'+completed+' / 30</div><small>Daily lessons</small></div><div class="panel"><div class="eyebrow">Quizzes</div><div class="metric">'+quizCount()+' / 30</div><small>Knowledge checks passed</small></div><div class="panel"><div class="eyebrow">Logged study</div><div class="metric">'+fmt(totalMinutes())+'</div><small>150–210 hour overall target</small></div></div>'+
 '<section class="panel"><div class="split"><h2>Learning progress</h2><span>'+Math.round(completed/30*100)+'% completed</span></div><div class="bar"><div style="width:'+completed/30*100+'%"></div></div><button class="btn primary" id="continue">Continue: Day '+(first+1)+'</button></section>'+
@@ -67,7 +67,7 @@ main.innerHTML='<div class="eyebrow">Day '+(i+1)+' / 30 · '+phaseFor(i)+'</div>
 document.getElementById("notes").value=state.notes[i]||"";
 document.getElementById("notes").oninput=e=>{state.notes[i]=e.target.value;save()};
 document.getElementById("check").onclick=()=>{const choice=document.querySelector('input[name="answer"]:checked');const f=document.getElementById("feedback");if(!choice){f.textContent="Choose an answer first.";return}if(Number(choice.value)===d.answer){state.quiz[i]=true;save();f.textContent="Correct ✓"}else f.textContent="Not quite. Review the resource and try again."};
-document.getElementById("complete").onchange=e=>{if(e.target.checked&&!state.quiz[i]){e.target.checked=false;alert("Pass the knowledge check before completing the day.");return}state.done[i]=e.target.checked;save();lesson(i)};
+document.getElementById("complete").onchange=e=>{if(e.target.checked&&!state.quiz[i]){e.target.checked=false;alert("Pass the knowledge check before completing the day.");return}state.done[i]=e.target.checked;save();stopTimer();lesson(i)};
 document.getElementById("prev").onclick=()=>lesson(i-1);
 document.getElementById("next").onclick=()=>i===29?renderDashboard():lesson(i+1);
 document.getElementById("timer").onclick=toggleTimer;
